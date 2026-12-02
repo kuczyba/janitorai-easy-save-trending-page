@@ -1,19 +1,37 @@
 # JanitorAI Trending Exporter
 
-Version **1.0.0** is a Tampermonkey userscript that collects character cards from the current JanitorAI page and exports them to JSON.
+Version **2.0** is a Tampermonkey userscript for collecting character cards from JanitorAI’s home page and character search. Export the results to Excel, CSV, or JSON.
 
 ## Installation
 
-1. Install Tampermonkey in Opera.
-2. Open [the v1.0.0 userscript](./JanitorAI%20-%20Trending%20Exporter.user.js) and copy its contents.
-3. Create a new script in the Tampermonkey dashboard, replace the template with the copied code, and save it.
-4. Open JanitorAI or reload an existing JanitorAI tab. The exporter appears in the lower-right corner.
+1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
+2. Open the [2.0 userscript](./JanitorAI%20-%20Trending%20Exporter%20v2.0.user.js) and copy its contents.
+3. Open **Dashboard** from the Tampermonkey extension menu. Open your existing exporter or create a new userscript, then replace the editor contents with the full script and save.\
+   3.1. Optional in Opera or Chrome: If your extension ID matches, paste this address into the address bar: chrome-extension://dhdgffkkebhmkfjojejmpbldmpobfkfo/options.html#nav=dashboard
+4. Reload JanitorAI. The exporter appears in the lower-right corner on supported pages.
 
 ## Usage
 
-- **Collect Current Page** saves the character cards detected on the current page. Repeat on other pages to collect more results.
-- **Export JSON** collects the current page and downloads a JSON file with all saved results.
-- **Clear Data** clears the locally collected results.
-- **− / +** collapses or expands the panel.
+- **Collect Current Page** saves the current results. Repeat with other filters or pages to compare them.
+- **Export Saved Data** exports the saved results in the selected formats.
+- **Auto Collect & Export** collects the selected number of pages, using the active filters and sort order. Enable **Start from page 1** to begin at the first page. When results are already saved, the panel asks before collecting more.
+- **Stop & Export** ends automatic collection and exports what has been saved so far.
+- **Clear Data** clears the collected results. Results otherwise remain available after reloading or reopening the browser.
 
-The JSON includes collection timestamps, page paths, card positions, character names and links, raw card text, detected tags, and image URLs when available. This version uses manual navigation and exports JSON.
+## Export formats
+
+- **Excel** includes Characters, Tag Statistics, Summary, and Raw Text. If a character appears more than once, the Duplicates sheet groups the occurrences and links back to their ranks.
+- **CSV** uses the Characters columns followed by a single-line Raw Text field.
+- **JSON** includes the original page snapshots and search metadata.
+
+Character exports include the author, messages, tokens, public chat count when displayed, tags, and links. Numeric values derived from abbreviated counters are approximate.
+
+## Tested environment
+
+- **OS:** Windows 11
+- **Browser:** Opera
+- **Userscript manager:** Tampermonkey 5.5.1
+
+If you’ve tested the script in another browser, please share your operating system, browser, and Tampermonkey version, along with what worked. That helps us document which setups are confirmed to work.
+
+See the [changelog](./CHANGELOG.md) for version history.
