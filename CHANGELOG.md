@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1
+- Restricted home-page collection to the character grid, excluding My Chats and Recently Viewed.
+- Read the selected sort option when JanitorAI omits it from the URL and included Following and Favourite in exported sort labels.
+- Clarified Excel sort labels and widened the sorting column in Characters and Duplicates.
+- Matched the reference Excel layout, including Duplicates columns, Summary labels, and the Raw Text worksheet name.
+- Styled rank links in Duplicates so they are easy to spot.
+- Removed the Avatar URL column from Excel and CSV.
+- Adjusted Tag Statistics column widths and renamed the percentage column to Percent of total saved.
+
 ## 2.0
 - Added Excel and CSV alongside JSON, with selectable formats and saved preferences.
 - Added automatic multi-page collection, optional start from page 1, and Stop & Export.
