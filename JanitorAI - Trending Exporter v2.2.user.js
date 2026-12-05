@@ -2,7 +2,7 @@
   // ==UserScript==
  // @name         JanitorAI - Trending Characters Exporter by @Kuczyba
  // @namespace    Kuczyba - JanitorAI
- // @version      2.1.0
+ // @version      2.2.0
  // @description  Export visible character cards to Excel, CSV and JSON
  // @match        https://janitorai.com/*
  // @require      https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.mini.min.js
@@ -15,7 +15,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '2.1.0';
+    const VERSION = '2.2.0';
     const KEY = 'kuczyba_jai_trending_export_v1';
     const FORMATS_KEY = KEY + '_formats';
     const COLLAPSED_KEY = KEY + '_collapsed';
@@ -24,19 +24,27 @@
     const PAGE_PRESETS = ['1', '3', '5', '10'];
     let activeRun;
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+    // https://help.janitorai.com/en/article/faq-tags-1bo153l/
     const BUILT_IN_TAGS = new Set([
-        'angst', 'anypov', 'dead dove', 'demi-human', 'dominant',
-        'enemies to lovers', 'female', 'fempov', 'fictional', 'fluff',
-        'horror', 'limited', 'limitless', 'magical', 'male', 'malepov',
-        'mlm', 'multiple', 'oc', 'royalty', 'rpg', 'scenario', 'smut',
-        'submissive', 'switch', 'villain', 'wlw'
+        'alien', 'angst', 'anime', 'anypov', 'assistant', 'books', 'comedy',
+        'dead dove', 'demi-human', 'detective', 'dominant', 'elf', 'enemies to lovers',
+        'female', 'femalepov', 'fictional', 'fluff', 'furry', 'game', 'giant', 'hero',
+        'historical', 'horror', 'limited', 'limitless', 'magical', 'male', 'malepov',
+        'mlm', 'monster', 'monster girl', 'multiple', 'non-binary', 'non-english',
+        'non-human', 'oc', 'openai', 'philosophical', 'pokemon', 'political', 'religion',
+        'robot', 'royalty', 'rpg', 'scenario', 'sci-fi', 'smut', 'submissive', 'switch',
+        'trans', 'vampire', 'villain', 'wlw'
     ]);
     const KNOWN_FILTER_IDS = { 1: 'Male', 2: 'Female', 5: 'OC' };
+    // The toolbar uses some different names and still shows these additional labels.
     const FILTER_LABELS = new Set([
-        ...BUILT_IN_TAGS, 'alien', 'anime', 'assistant', 'books', 'comedy', 'detective',
-        'elf', 'furry', 'game', 'giant', 'hero', 'historical', 'monster', 'monster girl',
-        'music mania', 'non-binary', 'non-english', 'non-human', 'openai', 'philosophy',
-        'pokemon', 'politics', 'religion', 'robot', 'sci-fi', 'the beginning', 'trans', 'vampire'
+        ...BUILT_IN_TAGS, 'fempov', 'philosophy', 'politics', 'music mania', 'the beginning'
+    ]);
+    // Hashtags identified as event tags.
+    const EVENT_TAGS = new Set([
+        '#2025', '#christmas', '#christmas2024', '#halloween2024', '#holidays2025',
+        '#kinktober', '#musicmania2', '#passporttopages',
+        '#spooktober', '#springfever', '#thevalentine', '#xmas'
     ]);
 
     function isAllowedPage() {
@@ -495,11 +503,11 @@
     }
 
     const CHARACTER_COLUMNS = [
-        ['Page', 8.625], ['Rank', 8.625], ['Character', 42.25], ['Classification', 15.125],
-        ['Tags', 25.125], ['Source Page', 14.125, 'Search Page'], ['Sort', 19.5, 'Sorting By'],
-        ['Active Filters', 15.25, 'Search Filters'], ['Author', 18.625], ['Messages', 12.5],
-        ['Tokens Displayed', 10.375, 'Tokens'], ['Public Chats', 14.25],
-        ['Character URL', 18.5], ['Character ID', 16.25]
+        ['Page', 9], ['Rank', 9], ['Character', 50], ['Classification', 15],
+        ['Tags', 25.125], ['Source Page', 14.125, 'Search Page'], ['Sort', 20, 'Sorting By'],
+        ['Active Filters', 24, 'Search Filters'], ['Author', 20], ['Messages', 12],
+        ['Tokens Displayed', 10, 'Tokens'], ['Public Chats', 14],
+        ['Character URL', 20], ['Character ID', 20]
     ];
 
     function displayCharacterRows(rows, excel = false) {
@@ -622,15 +630,32 @@
         XLSX.utils.book_append_sheet(book, sheet, 'Duplicates');
     }
 
+    function excelTagColumns(tags) {
+        const builtIn = [], custom = [], event = [];
+        for (const tag of tags ? tags.split(' | ') : []) {
+            if (EVENT_TAGS.has(tag.toLowerCase()) ||
+                (!tag.startsWith('#') && filterLabelKey(tag) === 'music mania')) event.push(tag);
+            else if (tag.startsWith('#')) custom.push(tag);
+            else builtIn.push(tag);
+        }
+        return [builtIn, custom, event].map(group => group.join(' | '));
+    }
+
     function excelCharacters(rows) {
         const data = displayCharacterRows(rows, true);
+        const tagColumn = data[0].indexOf('Tags');
+        data[0].splice(tagColumn, 1, 'Build In Tags', 'Custom Tags', 'Event Tags');
+        for (const row of data.slice(1)) row.splice(tagColumn, 1, ...excelTagColumns(row[tagColumn]));
         const characters = XLSX.utils.aoa_to_sheet(data);
         characters['!autofilter'] = { ref: characters['!ref'] };
-        characters['!cols'] = CHARACTER_COLUMNS.map(([, width]) => ({ width }));
+        const widths = CHARACTER_COLUMNS.map(([, width]) => width);
+        widths.splice(tagColumn, 1, 50, 50, 25);
+        characters['!cols'] = widths.map(width => ({ width }));
         characters['!rows'] = data.map(() => ({ hpt: 15.75 }));
         const urlColumn = data[0].indexOf('Character URL');
+        const messagesColumn = data[0].indexOf('Messages');
         data.slice(1).forEach((row, index) => {
-            const messages = characters[`J${index + 2}`];
+            const messages = characters[XLSX.utils.encode_cell({ r: index + 1, c: messagesColumn })];
             if (messages?.t === 'n') messages.z = '#,##0';
             const target = row[urlColumn];
             if (/^https?:\/\//i.test(target ?? '')) {
@@ -674,7 +699,7 @@
         const baseStyles = formats[2].match(/<xf\b[^>]*(?:\/>|>[\s\S]*?<\/xf>)/g);
         const added = new Map();
         const layouts = {
-            Characters: { headers: [1], centered: ['A', 'B', 'D', 'F', 'G', 'H', 'J', 'K', 'L'] },
+            Characters: { headers: [1], centered: ['A', 'B', 'D', 'G', 'H', 'I', 'J', 'L', 'M', 'N'] },
             Duplicates: { headers: [1], centered: ['A', 'D', 'E'] },
             'Tag Statistics': { headers: [1], centered: ['B', 'C'] },
             Summary: { headers: [1, 2, 8], centered: ['A', 'B'] },

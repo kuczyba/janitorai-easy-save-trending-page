@@ -1,11 +1,11 @@
 # JanitorAI Trending Exporter
 
-Version **2.1** is a Tampermonkey userscript for collecting character cards from JanitorAI’s home page and character search. Export the results to Excel, CSV, or JSON.
+Version **2.2** is a Tampermonkey userscript for collecting character cards from JanitorAI’s home page and character search. Export the results to Excel, CSV, or JSON.
 
 ## Installation
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
-2. Open the [2.1 userscript](./JanitorAI%20-%20Trending%20Exporter%20v2.1.user.js) and copy its contents.
+2. Open the [2.2 userscript](./JanitorAI%20-%20Trending%20Exporter%20v2.2.user.js) and copy its contents.
 3. Open **Dashboard** from the Tampermonkey extension menu. Open your existing exporter or create a new userscript, then replace the editor contents with the full script and save.\
    3.1. Optional in Opera or Chrome: If your extension ID matches, paste this address into the address bar: chrome-extension://dhdgffkkebhmkfjojejmpbldmpobfkfo/options.html#nav=dashboard
 4. Reload JanitorAI. The exporter appears in the lower-right corner on supported pages.
@@ -23,10 +23,12 @@ On the home page, collection is limited to the character grid. **My Chats** and 
 ## Export formats
 
 - **Excel** includes Characters, Tag Statistics, Summary, and a Raw Text sheet for reference. If a character appears more than once, the Duplicates sheet groups the occurrences. Click a blue, underlined rank to jump to the matching row in Characters. **Percent of total saved** in Tag Statistics is based on unique saved characters.
-- **CSV** uses the Characters columns followed by a single-line Raw Text field.
+- **CSV** includes character data, a single Tags column, and a single-line Raw Text field at the end.
 - **JSON** includes the original page snapshots and search metadata.
 
 Character exports include the author, messages, tokens, public chat count when displayed, tags, and links. Numeric values derived from abbreviated counters are approximate.
+
+The Excel **Characters** sheet splits tags into **Build In Tags**, **Custom Tags**, and **Event Tags**. Recognized event hashtags go in **Event Tags**. Other hashtags appear in **Custom Tags**.
 
 In Excel, **Sorting By** displays **All time**, **Newest**, **Weekly**, **Trending24H**, or **Relevance** for the corresponding search sort. When applicable, the column combines the audience and sort, for example **Following/All time** or **Favourite/Trending24H**.
 

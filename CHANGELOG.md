@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2
+- Aligned built-in tag recognition with JanitorAI’s Tags FAQ and preserved existing toolbar labels.
+- Split tags in the Excel Characters worksheet into Build In Tags, Custom Tags, and Event Tags.
+- Recognized Music Mania and event hashtags, including #musicmania2, #christmas, #christmas2024, and #halloween2024.
+- Adjusted Characters column widths and centered Event Tags values.
+
 ## 2.1
 - Restricted home-page collection to the character grid, excluding My Chats and Recently Viewed.
 - Read the selected sort option when JanitorAI omits it from the URL and included Following and Favourite in exported sort labels.
